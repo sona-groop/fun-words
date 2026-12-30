@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: AGPL-3.0-or-later */
+/* Rise and Grin. Copyright (C) 2026 Carol and Josh (jhdrummer3). */
+:root { --bg: #fff8e8; --fg: #2b1d0e; --card: #fff; --line: #9a4a00; --edge: #e2b36b; --focus: #ffe7b8; --ring: #0b4f8a; }
+* { box-sizing: border-box; }
+html { font-size: 112.5%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif; line-height: 1.5; }
+body.big { font-size: 140%; }
+main { max-width: 50rem; margin: 0 auto; padding: 1rem 1rem 2rem; }
+h1 { font-size: 1.8rem; line-height: 1.25; margin: 0.4rem 0 0.7rem; }
+h1:focus { outline: none; }
+button, select, input { font: inherit; color: inherit; }
+button { display: block; width: 100%; margin: 0.5rem 0; padding: 0.7rem 1rem; min-height: 3rem; background: var(--card); border: 2px solid var(--line); border-radius: 0.7rem; cursor: pointer; }
+button:hover { background: var(--focus); }
+.main { font-weight: 700; background: var(--line); color: #fff; }
+.main:hover { color: var(--fg); }
+:focus-visible { outline: 4px solid var(--ring); outline-offset: 2px; }
+.card { margin: 0.6rem 0; padding: 0.8rem 1rem; background: var(--card); border: 2px solid var(--edge); border-radius: 0.7rem; overflow-wrap: anywhere; }
+.card b, .card span, .card i { display: block; }
+.text { margin: 0.6rem 0; }
+.entry { margin: 0.8rem 0; }
+.entry label { display: block; font-weight: 600; margin-bottom: 0.2rem; }
+select, .entry input { width: 100%; padding: 0.6rem; border: 2px solid var(--line); border-radius: 0.6rem; background: var(--card); color: var(--fg); }
+.check { display: flex; gap: 0.7rem; align-items: center; margin: 0.6rem 0; }
+.check input { width: 1.6rem; height: 1.6rem; flex: none; }
+#status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+body.contrast { --bg: #000; --fg: #fff; --card: #000; --line: #ffde00; --edge: #fff; --focus: #333; --ring: #00e5ff; }
+body.contrast .main { color: #000; }
+body.contrast .main:hover { color: #fff; }
