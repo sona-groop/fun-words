@@ -80,7 +80,7 @@ function make(it, i) {
   else if (it.t === "text" || it.t === "card") n = el("p", { tabindex: "0", cls: it.t });
   else if (it.t === "check") { const c = el("input", { type: "checkbox", id }); c.addEventListener("change", () => act(it.act, c.checked)); n = el("div", { cls: "check" }, [c, label()]); }
   else if (it.t === "choose") { const s = el("select", { id }, it.options.map(o => el("option", { value: String(o[0]), text: o[1] }))); s.addEventListener("change", () => act(it.act, s.value)); n = el("div", { cls: "entry" }, [label(), s]); }
-  else { const e = el("input", { id, type: "text", autocomplete: "off", spellcheck: "false", maxlength: "40" }); e.value = it.value; e.addEventListener("input", () => act(it.act, e.value)); n = el("div", { cls: "entry" }, [label(), e]); }
+  else { const e = el("input", { id, type: "text", autocomplete: "off", spellcheck: "false", maxlength: "40" }); e.value = it.value; e.addEventListener("input", () => act(it.act, e.value)); if (it.submit) e.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); act(it.submit); } }); n = el("div", { cls: "entry" }, [label(), e]); }
   fill(n, it); return n;
 }
 const inside = n => n.matches("button,p") ? n : n.querySelector("input,select");
@@ -107,7 +107,7 @@ document.addEventListener("keydown", ev => {
   if (!k || (t && /^(INPUT|SELECT)$/.test(t.tagName) && t.type !== "checkbox" && !/^(escape|f1)$/.test(k))) return;
   const evs = CG.key(G, k, isReading()); if (evs) { ev.preventDefault(); run(evs); }
 });
-window.appBack = () => { if (G.page === "home") return false; act("page:home"); return true; };
+window.appBack = () => { if (G.page === "home" || CG.atDoor(G)) return false; run(CG.key(G, "escape", false)); return true; };
 window.appPause = () => hush();
 
 run([]); persist();
@@ -119,16 +119,18 @@ window.appSelfTest = async () => {
   const must = (ok, what) => { if (!ok) throw new Error(what); }, shot = async n => { await wait(150); if (host.shot) await host.shot(n); };
   const press = key => (document.activeElement || document.body).dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true })), label = () => document.activeElement.textContent;
   const node = a => inside(nodes[CG.view(G).items.findIndex(i => i.act === a)]);
-  G.S.talk = "voice"; await wait(500); must(label() === "Read it all", "focus: " + label()); press("r"); await wait(300); must(/^Good (morning|afternoon|evening)\. It's /.test(spoken[spoken.length - 7]), "reads: " + JSON.stringify(spoken)); await shot("w1-home");
+  G.S.talk = "voice"; await wait(500); must(shownId === "signin" && document.activeElement.tagName === "INPUT" && spoken.some(t => /What is your name/.test(t)), "asks for a name: " + shownId + JSON.stringify(spoken)); await shot("w0-signin");
+  const type = t => { const b = nodes[0].querySelector("input"); b.value = t; b.dispatchEvent(new Event("input")); b.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true })); }; type(" Ann "); await wait(200); must(shownId === "home" && /, Ann\. /.test(CG.hello(G)), "signed in"); must(label() === "Read it all", "focus: " + label()); press("r"); await wait(300); must(/^Good (morning|afternoon|evening), Ann\. It's /.test(spoken[spoken.length - 7]), "reads: " + JSON.stringify(spoken)); await shot("w1-home");
   let n = spoken.length; const one = JSON.stringify(G.store.set); press("n"); await wait(300); must(one !== JSON.stringify(G.store.set) && spoken.length === n + 6, "new ones"); must(document.querySelectorAll(".card")[4].textContent.includes(G.store.set.joke[1]), "the new joke is shown");
   for (let i = 1; i <= 5; i++) { n = spoken.length; press(String(i)); await wait(60); must(spoken.length === n + (i === 5 ? 2 : 1), "key " + i); }
   press("r"); must(isReading(), "reading"); press("Escape"); must(!isReading(), "Escape stops it");
   nodes[4].focus(); must(/^Bible verse of the day\. .+ verse/.test(spoken[spoken.length - 1]), "verse: " + spoken[spoken.length - 1]);
   press("s"); must(shownId === "settings", "settings"); await shot("w2-settings"); must(/^Settings\. Start when I log in, (on|off)$/.test(spoken[spoken.length - 1]), "settings are said: " + spoken[spoken.length - 1]);
   const s = node("start"), was = s.checked; s.click(); await wait(400); must(host.starts() === !was && s.checked === !was, "start at log-in changes: " + was + " " + host.starts()); s.click(); await wait(400); must(host.starts() === was, "and back");
-  const box = node("set:hear_joke"); must(box.checked, "the joke is chosen at first"); box.click(); must(!G.S.hear_joke && !box.checked && spoken[spoken.length - 1] === "Hear the joke, off", "a box is said: " + spoken[spoken.length - 1]); must(CG.opening(G, true)[0].read.length === 5, "the start leaves the joke out");
+  const box = node("set:hear_joke"); must(box.checked, "the joke is chosen at first"); box.click(); must(!G.S.hear_joke && !box.checked && spoken[spoken.length - 1] === "Hear the joke, off", "a box is said: " + spoken[spoken.length - 1]); const many = node("set:count"), pick = v => { many.value = v; many.dispatchEvent(new Event("change")); }; must(many.value === "1", "one a day at first"); pick("all"); must(CG.opening(G, true)[0].read.length === 5, "the start leaves the joke out"); pick("2"); must(CG.opening(G, true)[0].read.length === 3, "two a day");
   const e = node("set:name"); e.focus(); e.value = "Josh"; e.dispatchEvent(new Event("input")); must(/, Josh\. /.test(CG.hello(G)), "name"); press("n"); must(shownId === "settings", "letters go into the box");
   node("set:contrast").click(); node("set:large").click(); await shot("w3-contrast"); press("Escape"); must(shownId === "home" && label() === "Settings", "back: " + label()); press("F1"); must(shownId === "help" && /Carol and Josh/.test($("main").textContent), "help"); await shot("w4-help"); press("Escape");
+  press("w"); must(shownId === "who" && label() === "Josh", "who is here: " + label()); press("n"); must(shownId === "signin", "somebody new"); type("Carol"); await wait(200); must(/, Carol\. /.test(CG.hello(G)) && G.S.hear_joke && G.S.large, "Carol is in"); press("w"); await shot("w5-who"); press("2"); await wait(200); must(/, Josh\. /.test(CG.hello(G)) && !G.S.hear_joke, "Josh is back");
   G.S.talk = "auto"; const real = mode(); G.S.talk = "voice"; must(JSON.parse(localStorage.getItem(KEY)).S.name === "Josh", "saved");
   return "OK " + spoken.length + " lines spoken, log-in start " + LOGIN + ", starts at log-in " + host.starts() + ", auto means " + real;
 };

@@ -75,7 +75,11 @@ def look(title, back=None):
     missing = {t[1] for t in can if t[0] in ("push button", "button")} - set(seen); must(not missing, name + ": Tab does not reach " + ", ".join(sorted(missing)))
 def go(k, title, s=0.4): h = press(k, s); must(h is not None and h[1], k + " says no first place"); look(title)
 def back(title): press("Escape", 0.4); must(title in frame().get_name(), "Escape goes back to " + title + ", not " + frame().get_name())
-look("Fun Words"); print("  one Tab each:", sorted(set(twice)))
+look("Sign in")
+for _ in range(8):
+    q = press("Tab", 0.05)
+    if q and q[1] == "Your name": break
+x("type", "Ann"); settle(0.3); press("Return", 0.8); look("Fun Words"); print("  one Tab each:", sorted(set(twice)))
 tree = walk(frame(), []); cards = [t[1] for t in tree if t[0] == "label" and t[2]]
 for head in ("Greeting. ", "Funny saying. ", "Quote. ", "Bible verse of the day. ", "Joke. "): must(any(c.startswith(head) for c in cards), "a screen reader can read the card " + head + str(cards))
 go("s", "Settings")
@@ -84,7 +88,7 @@ for _ in range(20):
     if q and q[1].startswith("Speed of"): break
 print("  a list:", q); heard.clear(); x("key", "space"); settle(0.5); x("key", "Down"); settle(0.3); x("key", "Return"); settle(0.5)
 must(any("A little faster" in t[1] for t in walk(frame(), []) if t[0] == "combo box"), "choosing in a list works and is named"); must("SAY A little faster" in open(T + "/said").read(), "the app's voice says the entries of an open list")
-back("Fun Words"); go("F1", "Help"); back("Fun Words")
+back("Fun Words"); go("w", "Who is here"); back("Fun Words"); go("F1", "Help"); back("Fun Words")
 log = open(T + "/log").read(); must("JS ERROR" not in log and "CRITICAL" not in log, "errors in the log: " + log[-600:])
 app.terminate(); launcher.terminate()
 print("ACCESSIBILITY %s: %d checks, %d faults" % ("OK" if not bad else "NOT OK", n, len(bad))); sys.exit(1 if bad else 0)

@@ -32,12 +32,15 @@ cat > "$T/one.sh" <<'ONE'
 [ "$(command -v espeak-ng)" = "$STANDINS/espeak-ng" ] || { echo "the stand-in voice is not used"; exit 1; }
 # Two of them had version 1.0.0, which was called Rise and Grin: one with the start at log-in on, one with it off.
 O=$HOME/.config/rise-and-grin
-case $CASE in voice|oldoff) mkdir -p "$O" "$HOME/.config/autostart"; echo yes > "$O/start-was-set"; echo '{"S":{"name":"Josh"}}' > "$O/save.json" ;; esac
+case $CASE in voice|oldoff) mkdir -p "$O" "$HOME/.config/autostart"; echo yes > "$O/start-was-set"; echo '{"S":{"name":"Josh","count":"all"}}' > "$O/save.json" ;; esac
 [ "$CASE" != voice ] || printf '[Desktop Entry]\nType=Application\nName=old\nExec=touch %s/old-started\n' "$HOME" > "$HOME/.config/autostart/org.sona.RiseAndGrin.desktop"
 BP_NO_NIX=1 bash "$SRC/scripts/build-linux.sh" > "$HOME/install" 2>&1 || { cat "$HOME/install"; exit 1; }
 case $CASE in
-  some) touch "$HOME/reader-runs"; python3 "$STANDINS/../reader.py" 1 & READER=$!; mkdir -p "$HOME/.config/fun-words"; echo '{"S":{"hear_hello":false,"hear_greeting":false,"hear_saying":false,"hear_quote":false}}' > "$HOME/.config/fun-words/save.json" ;;
-  reader) touch "$HOME/reader-runs"; python3 "$STANDINS/../reader.py" 3 & READER=$! ;;
+  some) touch "$HOME/reader-runs"; python3 "$STANDINS/../reader.py" 1 & READER=$!; mkdir -p "$HOME/.config/fun-words"; echo '{"skipped":true,"S":{"count":"all","hear_hello":false,"hear_greeting":false,"hear_saying":false,"hear_quote":false}}' > "$HOME/.config/fun-words/save.json" ;;
+  one|new|two) mkdir -p "$HOME/.config/fun-words"; touch "$HOME/reader-runs"; python3 "$STANDINS/../reader.py" 1 & READER=$!
+    [ "$CASE" != one ] || echo '{"S":{"name":"Ann"}}' > "$HOME/.config/fun-words/save.json"
+    [ "$CASE" != two ] || echo '{"S":{"name":"Josh"},"others":[{"S":{"name":"Carol"}}]}' > "$HOME/.config/fun-words/save.json" ;;
+  reader) mkdir -p "$HOME/.config/fun-words"; echo '{"skipped":true,"S":{"count":"all"}}' > "$HOME/.config/fun-words/save.json"; touch "$HOME/reader-runs"; python3 "$STANDINS/../reader.py" 3 & READER=$! ;;
   quiet) mkdir -p "$HOME/.config/fun-words"; echo '{"S":{"login":"off"}}' > "$HOME/.config/fun-words/save.json" ;;
   off) "$HOME/.local/bin/fun-words" --set-start off; BP_NO_NIX=1 bash "$SRC/scripts/build-linux.sh" > "$HOME/install" 2>&1 ;;   # an update after that
 esac
@@ -49,7 +52,7 @@ P=$(gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesk
 ONE
 chmod +x "$T/one.sh"
 PIDS=()
-for c in reader voice quiet off oldoff some; do
+for c in reader voice quiet off oldoff some one new two; do
   H="$T/$c"; mkdir -p "$H/home" "$H/run"; chmod 700 "$H/run"
   env -i PATH="$T/bin:$PATH" GI_TYPELIB_PATH="${GI_TYPELIB_PATH:-}" XDG_DATA_DIRS="${XDG_DATA_DIRS:-}" LANG=C.UTF-8 HOME="$H/home" XDG_RUNTIME_DIR="$H/run" XDG_CONFIG_HOME="$H/home/.config" XDG_CONFIG_DIRS="$T/none" \
     DISPLAY="$D" NO_AT_BRIDGE=1 SRC="$SRC" STANDINS="$T/bin" CASE=$c BP_SETTLE=2 BP_NO_READER=2 timeout 60 dbus-run-session -- "$T/one.sh" & PIDS+=($!)
@@ -77,6 +80,12 @@ must(", Josh." in text("voice", "voice") and not os.path.exists(f"{T}/voice/home
 must("false" in text("oldoff", "runs"), "coming from Rise and Grin with the start switched off: it stays off")
 some = [json.loads(l)["text"] for l in text("some", "reader").splitlines()]
 must(len(some) == 1 and re.fullmatch(r"Bible verse of the day: .+ Joke: .+", some[0], re.S) and "Quote:" not in some[0], "with only the verse and the joke checked: only those two are read")
-for c in ("reader", "voice", "quiet", "some"): must("true" in text(c, "runs") and "JS ERROR" not in text(c, "log"), c + ": the log-in started it, without errors")
+one = [json.loads(l)["text"] for l in text("one", "reader").splitlines()]
+must(len(one) == 1 and re.match(r"Good \w+, Ann\. ", one[0]) and not re.search("Funny saying:|Quote:|Bible verse|Joke:", one[0]) and json.loads(text("one", ".config/fun-words/save.json"))["turn"]["last"] == "greeting", "all checked, one a day: the hello and one of them, and whose turn it was is kept")
+first = [json.loads(l)["text"] for l in text("new", "reader").splitlines()]
+must(len(first) == 1 and re.fullmatch(r"Good \w+\. It's .+ What is your name\? .+", first[0]), "the very first time: it says hello and asks for the name")
+two = [json.loads(l)["text"] for l in text("two", "reader").splitlines()]
+must(len(two) == 1 and re.fullmatch(r"Good \w+\. It's .+ Who is here\? Press a number\. 1, Carol\. 2, Josh\. N, somebody new\.", two[0]), "two people: it says hello and asks who is here")
+for c in ("reader", "voice", "quiet", "some", "one", "new", "two"): must("true" in text(c, "runs") and "JS ERROR" not in text(c, "log"), c + ": the log-in started it, without errors")
 print("LOGIN " + ("OK" if not bad else "NOT OK")); sys.exit(1 if bad else 0)
 PY

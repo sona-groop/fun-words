@@ -17,6 +17,13 @@ Nothing comes twice until you have heard all that fit. If you log in once a day,
 than a year, funny sayings about 200 days, and greetings about four months.
 The newest lines come first. Some of the quotes, verses and jokes are also in our app Sona Daily Wisdom.
 
+## Signing in
+
+The first time, Fun Words asks for your name. After that it says "Good morning, Josh", or good afternoon or good
+evening, and then what you chose to hear. If more people use the same computer, press W and let them sign in too. Then
+it asks who is here at every start: press the number of your name. Everybody has their own choices, turns and voice
+settings. It is only a name: there is no password, and it stays on your device. You can also go on without a name.
+
 ## Starting when you log in
 
 - Linux and Windows: it is switched on when you install it. The window opens as soon as you log in. If a screen
@@ -24,13 +31,15 @@ The newest lines come first. Some of the quotes, verses and jokes are also in ou
 - To switch it off: Settings, Start when I log in. An update never switches it on again.
 - In Settings, check the boxes for what you want to hear when it starts: good morning with the date, the greeting,
   the funny saying, the quote, the Bible verse, the joke. Everybody who logs in to the computer has their own choice.
+- They also choose how many they hear each day, and what they checked takes turns. With everything checked and one a
+  day, they hear one of them today, the next one tomorrow, and so on. Or all of them every day.
 - Android does not let an app open itself. You can switch on a notification that comes when the phone has been
   turned on; touch it to open the app. A web page cannot start by itself.
 
 ## Keys
 
 - R: read it all. N: new ones. 1 to 5: greeting, funny saying, quote, Bible verse, joke.
-- S: settings. F1: help. Escape: stop the reading, go back, or close.
+- S: settings. W: somebody else signs in. F1: help. Escape: stop the reading, go back, or close.
 - When your screen reader does the reading, its own key for silence stops it all, such as Control.
 
 ## Settings
