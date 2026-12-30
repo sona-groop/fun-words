@@ -2,16 +2,16 @@
 ; Copyright (C) 2026 Carol and Josh (jhdrummer3).
 Unicode true
 !include "MUI2.nsh"
-Name "Rise and Grin"
+Name "Fun Words"
 OutFile "${OUT}"
-InstallDir "$LOCALAPPDATA\Programs\Rise and Grin"
+InstallDir "$LOCALAPPDATA\Programs\Fun Words"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
-!define UKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\RiseAndGrin"
+!define UKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\FunWords"
 !define MUI_ICON "${SRC}/resources/app/icon.ico"
-!insertmacro MUI_PAGE_LICENSE "${SRC}/LICENSE-RISE-AND-GRIN.txt"
+!insertmacro MUI_PAGE_LICENSE "${SRC}/LICENSE-FUN-WORDS.txt"
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\RiseAndGrin.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\FunWords.exe"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
@@ -20,23 +20,23 @@ Section
   SetOutPath "$INSTDIR"
   File /r "${SRC}/*"
   WriteUninstaller "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$SMPROGRAMS\Rise and Grin.lnk" "$INSTDIR\RiseAndGrin.exe" "" "$INSTDIR\resources\app\icon.ico"
-  CreateShortcut "$DESKTOP\Rise and Grin.lnk" "$INSTDIR\RiseAndGrin.exe" "" "$INSTDIR\resources\app\icon.ico"
+  CreateShortcut "$SMPROGRAMS\Fun Words.lnk" "$INSTDIR\FunWords.exe" "" "$INSTDIR\resources\app\icon.ico"
+  CreateShortcut "$DESKTOP\Fun Words.lnk" "$INSTDIR\FunWords.exe" "" "$INSTDIR\resources\app\icon.ico"
   ; Start when you log in: switched on by the first installation only. After that, your choice in the settings stays.
-  ReadRegStr $0 HKCU "Software\Rise and Grin" "StartWasSet"
+  ReadRegStr $0 HKCU "Software\Fun Words" "StartWasSet"
   StrCmp $0 "yes" started
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "RiseAndGrin" '"$INSTDIR\RiseAndGrin.exe" --login'
-  WriteRegStr HKCU "Software\Rise and Grin" "StartWasSet" "yes"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "FunWords" '"$INSTDIR\FunWords.exe" --login'
+  WriteRegStr HKCU "Software\Fun Words" "StartWasSet" "yes"
   started:
-  WriteRegStr HKCU "${UKEY}" "DisplayName" "Rise and Grin"
+  WriteRegStr HKCU "${UKEY}" "DisplayName" "Fun Words"
   WriteRegStr HKCU "${UKEY}" "DisplayVersion" "${VERSION}"
   WriteRegStr HKCU "${UKEY}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
 SectionEnd
 Section "Uninstall"
-  Delete "$SMPROGRAMS\Rise and Grin.lnk"
-  Delete "$DESKTOP\Rise and Grin.lnk"
-  RMDir /r "$LOCALAPPDATA\Programs\Rise and Grin"
+  Delete "$SMPROGRAMS\Fun Words.lnk"
+  Delete "$DESKTOP\Fun Words.lnk"
+  RMDir /r "$LOCALAPPDATA\Programs\Fun Words"
   DeleteRegKey HKCU "${UKEY}"
-  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "RiseAndGrin"
-  DeleteRegKey HKCU "Software\Rise and Grin"
+  DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "FunWords"
+  DeleteRegKey HKCU "Software\Fun Words"
 SectionEnd

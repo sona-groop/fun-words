@@ -1,9 +1,9 @@
 /*
- * Rise and Grin for Android. Shows the app (assets/www) in a WebView and connects it to Android: the phone's own
+ * Fun Words for Android. Shows the app (assets/www) in a WebView and connects it to Android: the phone's own
  * voice, TalkBack, the Back button, and a notification when the phone has been turned on (only if you want it).
  * The app needs no internet. Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU AGPL v3 or later.
  */
-package com.carolweeks.riseandgrin;
+package com.carolweeks.funwords;
 
 import android.app.Activity;
 import android.app.NotificationManager;
@@ -27,7 +27,7 @@ import java.util.Locale;
 
 public class MainActivity extends Activity implements TextToSpeech.OnInitListener {
     // The app is served from this made-up https address so it can save settings (localStorage) like a normal web page.
-    private static final String HOST = "appassets.riseandgrin.local";
+    private static final String HOST = "appassets.funwords.local";
     private static final String START = "https://" + HOST + "/www/index.html";
     private static final int ASK = 5;
 

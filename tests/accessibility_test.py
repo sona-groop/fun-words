@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Rise and Grin. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Fun Words. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # The listener of accessibility-test.sh. Run it only through that script: it makes the private folders first.
 import os, subprocess, sys, time
 T, D = os.environ["TEST_DIR"], os.environ["DISPLAY"]
@@ -38,7 +38,7 @@ def settle(s=0.35):
 def x(*a): return subprocess.run(["xdotool", *a], capture_output=True, text=True).stdout.strip()
 win = ""
 for _ in range(60):
-    settle(0.2); win = x("search", "--onlyvisible", "--name", "Rise and Grin").split("\n")[0]
+    settle(0.2); win = x("search", "--onlyvisible", "--name", "Fun Words").split("\n")[0]
     if win: break
 assert win, "no window: " + open(T + "/log").read()[-500:]
 x("windowfocus", win); settle(1.5)
@@ -75,7 +75,7 @@ def look(title, back=None):
     missing = {t[1] for t in can if t[0] in ("push button", "button")} - set(seen); must(not missing, name + ": Tab does not reach " + ", ".join(sorted(missing)))
 def go(k, title, s=0.4): h = press(k, s); must(h is not None and h[1], k + " says no first place"); look(title)
 def back(title): press("Escape", 0.4); must(title in frame().get_name(), "Escape goes back to " + title + ", not " + frame().get_name())
-look("Rise and Grin"); print("  one Tab each:", sorted(set(twice)))
+look("Fun Words"); print("  one Tab each:", sorted(set(twice)))
 tree = walk(frame(), []); cards = [t[1] for t in tree if t[0] == "label" and t[2]]
 for head in ("Greeting. ", "Funny saying. ", "Quote. ", "Bible verse of the day. ", "Joke. "): must(any(c.startswith(head) for c in cards), "a screen reader can read the card " + head + str(cards))
 go("s", "Settings")
@@ -84,7 +84,7 @@ for _ in range(20):
     if q and q[1].startswith("Speed of"): break
 print("  a list:", q); heard.clear(); x("key", "space"); settle(0.5); x("key", "Down"); settle(0.3); x("key", "Return"); settle(0.5)
 must(any("A little faster" in t[1] for t in walk(frame(), []) if t[0] == "combo box"), "choosing in a list works and is named"); must("SAY A little faster" in open(T + "/said").read(), "the app's voice says the entries of an open list")
-back("Rise and Grin"); go("F1", "Help"); back("Rise and Grin")
+back("Fun Words"); go("F1", "Help"); back("Fun Words")
 log = open(T + "/log").read(); must("JS ERROR" not in log and "CRITICAL" not in log, "errors in the log: " + log[-600:])
 app.terminate(); launcher.terminate()
 print("ACCESSIBILITY %s: %d checks, %d faults" % ("OK" if not bad else "NOT OK", n, len(bad))); sys.exit(1 if bad else 0)

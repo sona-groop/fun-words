@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Rise and Grin for Windows: shows the app (www) in a window that NVDA, JAWS and Narrator can read, and makes it
+// Fun Words for Windows: shows the app (www) in a window that NVDA, JAWS and Narrator can read, and makes it
 // start when you log in. It never uses the internet. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
 const { app, BrowserWindow, Menu, ipcMain, session } = require("electron");
@@ -14,7 +14,7 @@ app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(
 
 // Starting at log-in: the same line in Windows' list of startup programs that the installer writes. Windows' own
 // Task Manager can switch it off too, and then this says so. (On Linux, in the tests, it is only pretended.)
-const ITEM = { path: process.execPath, args: ["--login"], name: "RiseAndGrin" };
+const ITEM = { path: process.execPath, args: ["--login"], name: "FunWords" };
 function starts() { return WIN ? app.getLoginItemSettings(ITEM).launchItems.some(i => i.name === ITEM.name && i.enabled) : pretend; }
 function setStart(on) { if (WIN) app.setLoginItemSettings(Object.assign({ openAtLogin: on, enabled: on }, ITEM)); else pretend = on; return starts(); }
 // The zip has no installer, so the first start switches it on. After that, your choice is never changed.
@@ -27,7 +27,7 @@ ipcMain.on("starts", e => { e.returnValue = starts(); });
 ipcMain.handle("startSet", (_e, on) => setStart(on === true));
 ipcMain.handle("quit", () => { app.quit(); });
 ipcMain.handle("shot", async (_e, name) => { if (!TEST || !process.env.BP_SHOTS || !/^[\w-]+$/.test(name)) return; const img = await win.webContents.capturePage(); fs.writeFileSync(path.join(process.env.BP_SHOTS, name + ".png"), img.toPNG()); });
-if (WIN) app.setAppUserModelId("org.sona.RiseAndGrin");
+if (WIN) app.setAppUserModelId("org.sona.FunWords");
 app.whenReady().then(() => {
   try { firstStart(); } catch (e) { console.log("start at log-in: " + e); }
   session.defaultSession.webRequest.onBeforeRequest((d, done) => done({ cancel: !/^(file|blob|data|devtools):/.test(d.url) }));
@@ -37,7 +37,7 @@ app.whenReady().then(() => {
     { label: "&Edit", submenu: [{ role: "copy" }, { role: "paste" }, { role: "selectAll" }] },
     { label: "&View", submenu: [{ role: "zoomIn" }, { role: "zoomOut" }, { role: "resetZoom" }, { role: "togglefullscreen" }] }
   ]));
-  win = new BrowserWindow({ width: 880, height: 860, title: "Rise and Grin", icon: path.join(__dirname, "icon.ico"),
+  win = new BrowserWindow({ width: 880, height: 860, title: "Fun Words", icon: path.join(__dirname, "icon.ico"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), sandbox: true, contextIsolation: true, nodeIntegration: false, backgroundThrottling: false } });
   win.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
   win.webContents.on("will-navigate", e => e.preventDefault());

@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Rise and Grin for Linux: build and install it for your user, with a menu entry.
+# Fun Words for Linux: build and install it for your user, with a menu entry.
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
 #
 # From a copy of the source:   bash scripts/build-linux.sh
 # Or download and install the newest version in one step:
-#   curl -fsSL https://raw.githubusercontent.com/sona-groop/rise-and-grin/main/scripts/build-linux.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/sona-groop/fun-words/main/scripts/build-linux.sh | bash
 #
 # With Nix (Sona, NixOS) it builds with Nix and adds it to your Nix profile.
 # Elsewhere (Arch, Debian, Ubuntu, Fedora) it installs what the app needs with the
 # system's own package manager, asking for your password with sudo only when something
-# is missing. Then it copies the app into ~/.local/share/rise-and-grin-program.
-# It also makes Rise and Grin start when you log in, unless you switched that off in its settings.
+# is missing. Then it copies the app into ~/.local/share/fun-words-program.
+# It also makes Fun Words start when you log in, unless you switched that off in its settings.
 # Your settings are not touched.
 set -euo pipefail
 
-REPO=sona-groop/rise-and-grin
-APP=rise-and-grin
+REPO=sona-groop/fun-words
+APP=fun-words
 DATA=${XDG_DATA_HOME:-$HOME/.local/share}
 BIN=$HOME/.local/bin
 say() { printf '%s\n' "$*"; }
@@ -24,7 +24,7 @@ die() { say "Error: $*" >&2; exit 1; }
 
 case "$(uname -s)" in
   Linux) ;;
-  *) die "this script is for Linux. Windows has RiseAndGrin-Setup.exe on the GitHub release page." ;;
+  *) die "this script is for Linux. Windows has FunWords-Setup.exe on the GitHub release page." ;;
 esac
 
 # Run from a copy of the source? Then install that copy; else download it.
@@ -33,12 +33,29 @@ WORK=""
 if [ -f "$HERE/../www/grin.js" ]; then
   SRC=$(cd "$HERE/.." && pwd)
 else
-  WORK=$(mktemp -d "${TMPDIR:-/tmp}/rise-and-grin-build.XXXXXX")
+  WORK=$(mktemp -d "${TMPDIR:-/tmp}/fun-words-build.XXXXXX")
   trap 'rm -rf "$WORK"' EXIT
-  say "Downloading Rise and Grin from GitHub (less than 1 MB)."
+  say "Downloading Fun Words from GitHub (less than 1 MB)."
   curl -fsSL --retry 3 "https://github.com/$REPO/archive/refs/heads/main.tar.gz" | tar xz -C "$WORK"
   SRC=$(echo "$WORK"/*/); SRC=${SRC%/}
 fi
+
+# Version 1.0.0 was called Rise and Grin. It goes away, so that there are never two hellos at log-in.
+# Your settings move along, and so does your choice about starting at log-in.
+leave_old_name() {
+  local old=rise-and-grin conf=${XDG_CONFIG_HOME:-$HOME/.config}
+  local start=$conf/autostart/org.sona.RiseAndGrin.desktop
+  if [ -f "$conf/$old/start-was-set" ] && [ ! -e "$conf/$APP" ]; then
+    mkdir -p "$conf/$APP"
+    [ ! -f "$conf/$old/save.json" ] || cp "$conf/$old/save.json" "$conf/$APP/"
+    [ -f "$start" ] || cp "$conf/$old/start-was-set" "$conf/$APP/"
+  fi
+  if [ -f "$HOME/.nix-profile/manifest.json" ] && command -v nix >/dev/null; then
+    nix --extra-experimental-features nix-command profile remove "$old" >/dev/null 2>&1 || true
+  fi
+  rm -f "$start" "$BIN/$old" "$DATA/applications/org.sona.RiseAndGrin.desktop" "$DATA/icons/hicolor/scalable/apps/org.sona.RiseAndGrin.svg"
+  rm -rf "$DATA/$old-program" "${conf:?}/$old"
+}
 
 if command -v nix-build >/dev/null && [ -z "${BP_NO_NIX:-}" ]; then
   say "Nix found. Building with Nix."
@@ -50,8 +67,9 @@ if command -v nix-build >/dev/null && [ -z "${BP_NO_NIX:-}" ]; then
   else
     nix-env -i "$OUT" >/dev/null
   fi
+  leave_old_name
   "$OUT/bin/$APP" --set-start first || say "It could not be set to start when you log in. You can switch that on in its settings."
-  say "Installed. Open Rise and Grin from the menu, or run: $APP"
+  say "Installed. Open Fun Words from the menu, or run: $APP"
   exit 0
 fi
 
@@ -73,7 +91,7 @@ if needs_packages; then
     *) pm="" ;;
   esac
   if [ -n "$pm" ]; then
-    say "Installing what Rise and Grin needs from your system's packages: $pkgs"
+    say "Installing what Fun Words needs from your system's packages: $pkgs"
     su=""
     if [ "$(id -u)" != 0 ]; then
       if { true </dev/tty; } 2>/dev/null; then say "This needs your password."; su=sudo; else su="sudo -n"; fi
@@ -97,7 +115,7 @@ if [ ${#missing[@]} -gt 0 ]; then
 fi
 command -v espeak-ng >/dev/null || command -v spd-say >/dev/null || say "Note: no computer voice found. Install espeak-ng or speech-dispatcher to hear the app without a screen reader."
 
-D=$DATA/rise-and-grin-program
+D=$DATA/fun-words-program
 say "Installing into $D."
 rm -rf "$D.new"
 mkdir -p "$D.new/www" "$D.new/linux" "$BIN" "$DATA/applications" "$DATA/icons/hicolor/scalable/apps"
@@ -110,9 +128,10 @@ cat > "$BIN/$APP" <<SH
 exec gjs "$D/linux/main.js" "\$@"
 SH
 chmod +x "$BIN/$APP"
-cp "$SRC/data/org.sona.RiseAndGrin.svg" "$DATA/icons/hicolor/scalable/apps/"
-sed "s|^Exec=.*|Exec=$BIN/$APP|" "$SRC/data/org.sona.RiseAndGrin.desktop" > "$DATA/applications/org.sona.RiseAndGrin.desktop"
+cp "$SRC/data/org.sona.FunWords.svg" "$DATA/icons/hicolor/scalable/apps/"
+sed "s|^Exec=.*|Exec=$BIN/$APP|" "$SRC/data/org.sona.FunWords.desktop" > "$DATA/applications/org.sona.FunWords.desktop"
 command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/applications" 2>/dev/null || true
+leave_old_name
 "$BIN/$APP" --set-start first || say "It could not be set to start when you log in. You can switch that on in its settings."
-say "Installed. Open Rise and Grin from the menu, or run: $BIN/$APP"
+say "Installed. Open Fun Words from the menu, or run: $BIN/$APP"
 case ":$PATH:" in *":$BIN:"*) ;; *) say "Note: $BIN is not on your PATH, so use the full path above or the menu." ;; esac

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Rise and Grin. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Fun Words. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // Made by tools/make_more.py. The verses are from the King James Version, word for word. The MORE lists come
 // from Sona Daily Wisdom, by Carol and Josh too, and are used when the newer ones have all been told.
 "use strict";

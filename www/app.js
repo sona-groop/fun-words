@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Rise and Grin for Windows, Android and a web browser. What the app does (grin.js) is shared with Linux; this
+// Fun Words for Windows, Android and a web browser. What the app does (grin.js) is shared with Linux; this
 // file shows the pages and speaks. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
-const $ = id => document.getElementById(id), KEY = "rise-and-grin";
+const $ = id => document.getElementById(id), KEY = "fun-words";
 // ---- The host: Windows (Electron), Android, or nothing (a web page)
 const host = (() => {
   if (window.AppHost) return window.AppHost;
@@ -15,7 +15,7 @@ const host = (() => {
 })();
 const WINDOWS = host.platform === "windows", ANDROID = host.platform === "android", TEST = !!host.test, LOGIN = !!host.login;
 let stored = null; try { stored = JSON.parse(localStorage.getItem(KEY)); } catch (e) { stored = null; }
-const G = CG.newApp(stored, { name: host.platform, canQuit: WINDOWS, canStart: WINDOWS || ANDROID, canLogin: WINDOWS, fresh: LOGIN || !WINDOWS, starts: () => host.starts(),
+const G = CG.newApp(stored, { name: host.platform, canQuit: WINDOWS, canStart: WINDOWS || ANDROID, fresh: LOGIN || !WINDOWS, starts: () => host.starts(),
   startLabel: ANDROID ? "Send me a hello when the phone has been turned on" : "Start when I log in" });
 function persist() { G.dirty = false; try { localStorage.setItem(KEY, JSON.stringify(G.store)); } catch (e) { console.log("not saved: " + e); } }
 
@@ -50,8 +50,9 @@ function run(evs) {
   let r = null;
   for (const e of evs || []) {
     if (e.quiet) hush();
-    if (e.start !== undefined) host.startSet(e.start).then(on => { G.pv++; run([]); if (on !== e.start) tell(ANDROID ? "The phone did not allow notifications, so this stays off." : "Sorry, that did not work."); });
+    if (e.start !== undefined) host.startSet(e.start).then(on => { G.pv++; run([]); if (on === e.start) { if (mode() === "voice") tell(CG.view(G).items[0].label + (on ? ", on" : ", off")); } else tell(ANDROID ? "The phone did not allow notifications, so this stays off." : "Sorry, that did not work."); });
     if (e.say) tell(e.say);
+    if (e.checked && mode() === "voice") tell(e.checked);   // a screen reader says this by itself
     if (e.read) r = e;
     if (e.quit) { persist(); host.quit(); }
   }
@@ -125,6 +126,7 @@ window.appSelfTest = async () => {
   nodes[4].focus(); must(/^Bible verse of the day\. .+ verse/.test(spoken[spoken.length - 1]), "verse: " + spoken[spoken.length - 1]);
   press("s"); must(shownId === "settings", "settings"); await shot("w2-settings"); must(/^Settings\. Start when I log in, (on|off)$/.test(spoken[spoken.length - 1]), "settings are said: " + spoken[spoken.length - 1]);
   const s = node("start"), was = s.checked; s.click(); await wait(400); must(host.starts() === !was && s.checked === !was, "start at log-in changes: " + was + " " + host.starts()); s.click(); await wait(400); must(host.starts() === was, "and back");
+  const box = node("set:hear_joke"); must(box.checked, "the joke is chosen at first"); box.click(); must(!G.S.hear_joke && !box.checked && spoken[spoken.length - 1] === "Hear the joke, off", "a box is said: " + spoken[spoken.length - 1]); must(CG.opening(G, true)[0].read.length === 5, "the start leaves the joke out");
   const e = node("set:name"); e.focus(); e.value = "Josh"; e.dispatchEvent(new Event("input")); must(/, Josh\. /.test(CG.hello(G)), "name"); press("n"); must(shownId === "settings", "letters go into the box");
   node("set:contrast").click(); node("set:large").click(); await shot("w3-contrast"); press("Escape"); must(shownId === "home" && label() === "Settings", "back: " + label()); press("F1"); must(shownId === "help" && /Carol and Josh/.test($("main").textContent), "help"); await shot("w4-help"); press("Escape");
   G.S.talk = "auto"; const real = mode(); G.S.talk = "voice"; must(JSON.parse(localStorage.getItem(KEY)).S.name === "Josh", "saved");

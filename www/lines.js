@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Rise and Grin: the greetings, funny sayings, quotes and jokes written for this app.
+// Fun Words: the greetings, funny sayings, quotes and jokes written for this app.
 // Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
 // Greetings: for the morning, the afternoon, the evening, and for any time.

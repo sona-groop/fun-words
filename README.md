@@ -1,8 +1,9 @@
-# Rise and Grin
+# Fun Words
 
-Log in to your computer, and Rise and Grin says hello. Every time you get a greeting, a funny saying, a quote,
+Log in to your computer, and Fun Words says hello. Every time you get a greeting, a funny saying, a quote,
 the Bible verse of the day and a joke, and every time they are different. Made for blind and sighted people alike:
 everything on the screen is also spoken. For Windows, Linux and Android, and it also runs in a web browser.
+Version 1.0.0 was called Rise and Grin.
 
 ## What is inside
 
@@ -19,9 +20,10 @@ The newest lines come first. Some of the quotes, verses and jokes are also in ou
 ## Starting when you log in
 
 - Linux and Windows: it is switched on when you install it. The window opens as soon as you log in. If a screen
-  reader is starting too, Rise and Grin waits until it is ready, so there are never two voices at once.
+  reader is starting too, Fun Words waits until it is ready, so there are never two voices at once.
 - To switch it off: Settings, Start when I log in. An update never switches it on again.
-- In Settings you also choose if it reads everything at log-in, only the greeting, or nothing.
+- In Settings, check the boxes for what you want to hear when it starts: good morning with the date, the greeting,
+  the funny saying, the quote, the Bible verse, the joke. Everybody who logs in to the computer has their own choice.
 - Android does not let an app open itself. You can switch on a notification that comes when the phone has been
   turned on; touch it to open the app. A web page cannot start by itself.
 
@@ -34,17 +36,17 @@ The newest lines come first. Some of the quotes, verses and jokes are also in ou
 ## Settings
 
 Your name for the hello, who reads (your screen reader, the app's voice, or nobody), the speed of the app's voice,
-large text and high contrast. Everything stays on your device. Rise and Grin never uses the internet.
+large text and high contrast. Everything stays on your device. Fun Words never uses the internet.
 
 ## Install
 
 Every release has:
 
-- Windows: `RiseAndGrin-Setup.exe`, or `RiseAndGrin-Windows.zip`.
-- Linux: `RiseAndGrin-Linux-Installer.sh`. Run `bash RiseAndGrin-Linux-Installer.sh`. It works on Arch, Debian,
+- Windows: `FunWords-Setup.exe`, or `FunWords-Windows.zip`.
+- Linux: `FunWords-Linux-Installer.sh`. Run `bash FunWords-Linux-Installer.sh`. It works on Arch, Debian,
   Ubuntu, Fedora and NixOS (Sona).
-- Android: `RiseAndGrin.apk`.
-- Web: `RiseAndGrin-Web.zip`. Unpack it, and open `index.html`.
+- Android: `FunWords.apk`.
+- Web: `FunWords-Web.zip`. Unpack it, and open `index.html`.
 
 ## Tests
 

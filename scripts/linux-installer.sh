@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Rise and Grin Linux installer. Download it from the GitHub release page, then run:
-#   bash RiseAndGrin-Linux-Installer.sh
-# It downloads the newest RiseAndGrin-Linux.tar.gz and installs Rise and Grin for you,
+# Fun Words Linux installer. Download it from the GitHub release page, then run:
+#   bash FunWords-Linux-Installer.sh
+# It downloads the newest FunWords-Linux.tar.gz and installs Fun Words for you,
 # with a menu entry. It works on Arch, Debian, Ubuntu, Fedora and NixOS (Sona).
 # It asks for your password with sudo only if something the app needs is missing.
 set -euo pipefail
-ASSET=RiseAndGrin-Linux.tar.gz
+ASSET=FunWords-Linux.tar.gz
 say() { printf '%s\n' "$*"; }
-[ "$(uname -s)" = Linux ] || { say "This installer is for Linux. Windows has RiseAndGrin-Setup.exe on the release page."; exit 1; }
+[ "$(uname -s)" = Linux ] || { say "This installer is for Linux. Windows has FunWords-Setup.exe on the release page."; exit 1; }
 command -v curl >/dev/null || { say "curl is missing. Install curl, then run this again."; exit 1; }
-WORK=$(mktemp -d "${TMPDIR:-/tmp}/rise-and-grin-install.XXXXXX")
+WORK=$(mktemp -d "${TMPDIR:-/tmp}/fun-words-install.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
-say "Downloading the newest Rise and Grin for Linux."
+say "Downloading the newest Fun Words for Linux."
 # Every copy of the app on GitHub is asked for its newest release, and the newest of them all is used,
 # so a copy that is behind (one not yet updated) never wins. If no copy answers, the first that has the file is used.
-REPOS="sona-groop/rise-and-grin carol-weeks/rise-and-grin jhdrummer3/rise-and-grin jhdrummer3/rise-and-grin-carol"
+REPOS="sona-groop/fun-words carol-weeks/fun-words jhdrummer3/fun-words jhdrummer3/fun-words-carol"
 GITHUB=${INSTALLER_GITHUB:-https://github.com}
 best=""; best_tag=""
 for repo in $REPOS; do
@@ -31,4 +31,4 @@ done
 [ -n "$got" ] || { say "Could not download $ASSET from GitHub. Check the internet connection and try again."; exit 1; }
 tar xzf "$WORK/$ASSET" -C "$WORK"
 say "Installing."
-bash "$WORK/RiseAndGrin/scripts/build-linux.sh"
+bash "$WORK/FunWords/scripts/build-linux.sh"

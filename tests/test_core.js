@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Rise and Grin. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+// Fun Words. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 // Checks the lists (no line twice, nothing empty) and the dealing (nothing comes twice until all were told).
 //   node tests/test_core.js [KJV.TSV.GZ]      with the Bible text, every verse is compared with it, word for word
 "use strict";
@@ -26,10 +26,18 @@ assert(got.greeting[0].startsWith("Happy New Year"));
 // The right greeting for the time of day, and the same set when the app is only opened again.
 for (const [h, part] of [[3, "evening"], [4, "morning"], [11, "morning"], [12, "afternoon"], [16, "afternoon"], [17, "evening"], [23, "evening"]]) for (let i = 0; i < 40; i++) {
   const G = CG.newApp(null, { now: () => new Date(2027, 1, 3, h) }); assert(CG.hello(G).startsWith("Good " + part + ". It's Wednesday, February 3."), CG.hello(G)); assert(D.GREETINGS[part].concat(D.GREETINGS.any).includes(G.store.set.greeting)); }
-const at = h => ({ name: "linux", now: () => new Date(2027, 1, 3, h), canQuit: true, canStart: true, canLogin: true, starts: () => true }), A = CG.newApp(null, at(8)), B = CG.newApp(JSON.parse(JSON.stringify(A.store)), at(9)), C = CG.newApp(JSON.parse(JSON.stringify(A.store)), at(18));
+const at = h => ({ name: "linux", now: () => new Date(2027, 1, 3, h), canQuit: true, canStart: true, starts: () => true }), A = CG.newApp(null, at(8)), B = CG.newApp(JSON.parse(JSON.stringify(A.store)), at(9)), C = CG.newApp(JSON.parse(JSON.stringify(A.store)), at(18));
 assert.deepStrictEqual(A.store.set, B.store.set); assert.notDeepStrictEqual(A.store.set, C.store.set);
 const old = A.store.set, ev = CG.key(A, "n"); assert(ev[0].read.length === 6); for (const k in all) assert.notDeepStrictEqual(old[k], A.store.set[k]);
-A.S.name = "Josh"; assert(CG.hello(A).startsWith("Good morning, Josh.")); assert(CG.opening(A, true)[0].read.length === 7); CG.act(A, "set:login", "hello"); assert(CG.opening(A, true)[0].read.length === 2); CG.act(A, "set:login", "off"); assert(!CG.opening(A, true).length && CG.opening(A, false)[0].read.length === 7);
+A.S.name = "Josh"; assert(CG.hello(A).startsWith("Good morning, Josh.")); assert(CG.opening(A, true)[0].read.length === 7); 
+// Every choice of boxes: exactly what is checked is read, in the same order, and it is kept.
+const BOX = ["hello", "greeting", "saying", "quote", "verse", "joke"], START = { hello: /^Good /, saying: /^Funny saying: /, quote: /^Quote: /, verse: /^Bible verse of the day: /, joke: /^Joke: / };
+CG.act(A, "page:settings"); for (let m = 0; m < 64; m++) {
+  BOX.forEach((k, i) => CG.act(A, "set:hear_" + k, !!(m >> i & 1))); const Z = CG.newApp(JSON.parse(JSON.stringify(A.store)), at(8)), want = BOX.filter((k, i) => m >> i & 1), r = CG.opening(Z, true); if (!want.length) { assert(!r.length); continue; }
+  const said = r[0].read.map(l => l.text); if (want.includes("joke")) assert.strictEqual(said.pop(), Z.store.set.joke[1]); assert.strictEqual(said.length, want.length); want.forEach((k, i) => assert(k === "greeting" ? said[i] === Z.store.set.greeting : START[k].test(said[i]), k + ": " + said[i]));
+  assert(CG.everything(Z).length === 7);
+}
+CG.act(A, "page:home"); const from = login => BOX.filter(k => CG.newApp({ S: { login } }, at(8)).S["hear_" + k]).join(); assert(from("off") === "" && from("hello") === "hello,greeting" && from("all") === BOX.join() && from(undefined) === BOX.join());
 CG.key(A, "s"); assert(CG.view(A).id === "settings" && CG.key(A, "n") === null); CG.key(A, "escape"); assert(CG.view(A).id === "home"); assert(CG.key(A, "escape", true)[0].quiet && !CG.key(A, "escape", true)[0].quit && CG.key(A, "escape")[0].quit);
 for (const bad of [null, 5, "x", {}, { S: 3 }, { told: { joke: 4 } }, { set: { joke: 1 } }, { S: { rate: "fast", name: 7 } }]) CG.view(CG.newApp(bad, at(8)));
 if (process.argv[2]) {

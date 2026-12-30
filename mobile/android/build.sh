@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Build Rise and Grin for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
-# Makes build/RiseAndGrin.apk with the app from ../../www, signed with release.keystore.
+# Build Fun Words for Android: cd mobile/android && nix-shell sdk.nix --run ./build.sh
+# Makes build/FunWords.apk with the app from ../../www, signed with release.keystore.
 # Keep release.keystore and its password file safe (they are not in git):
 # phones only accept updates signed with the same key.
 set -euo pipefail
 cd "$(dirname "$0")"
 BT=$ANDROID_HOME/build-tools/35.0.0
 JAR=$ANDROID_HOME/platforms/android-35/android.jar
-VERSION_CODE=${VERSION_CODE:-1}
-VERSION_NAME=${VERSION_NAME:-1.0.0}
+VERSION_CODE=${VERSION_CODE:-3}
+VERSION_NAME=${VERSION_NAME:-1.2.0}
 rm -rf build && mkdir -p build/gen build/classes build/dex build/assets
 cp -rL ../../www build/assets/www
 "$BT/aapt2" compile --dir res -o build/res.zip
@@ -27,10 +27,10 @@ if [ ! -f release.keystore ]; then
   echo "$PASS" > release.keystore.password
   chmod 600 release.keystore.password
   keytool -genkeypair -keystore release.keystore -storepass "$PASS" -keypass "$PASS" \
-    -alias riseandgrin -keyalg RSA -keysize 3072 -validity 10000 \
-    -dname "CN=Rise and Grin" >/dev/null 2>&1
+    -alias funwords -keyalg RSA -keysize 3072 -validity 10000 \
+    -dname "CN=Fun Words" >/dev/null 2>&1
 fi
-"$BT/apksigner" sign --ks release.keystore --ks-key-alias riseandgrin \
-  --ks-pass file:release.keystore.password --out build/RiseAndGrin.apk build/aligned.apk
-"$BT/apksigner" verify build/RiseAndGrin.apk
-echo "Built build/RiseAndGrin.apk"
+"$BT/apksigner" sign --ks release.keystore --ks-key-alias funwords \
+  --ks-pass file:release.keystore.password --out build/FunWords.apk build/aligned.apk
+"$BT/apksigner" verify build/FunWords.apk
+echo "Built build/FunWords.apk"

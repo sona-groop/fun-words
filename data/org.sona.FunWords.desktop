@@ -1,10 +1,10 @@
 # Copyright (C) 2026 Carol and Josh (jhdrummer3). AGPL-3.0-or-later
 [Desktop Entry]
 Type=Application
-Name=Rise and Grin
+Name=Fun Words
 Comment=Says hello when you log in, with a joke, a funny saying, a quote and a Bible verse.
-Exec=rise-and-grin
-Icon=org.sona.RiseAndGrin
+Exec=fun-words
+Icon=org.sona.FunWords
 Terminal=false
 Categories=Utility;
 Keywords=greeting;joke;Bible;verse;quote;funny;login;startup;accessible;blind;

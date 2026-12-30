@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Rise and Grin. Copyright (C) 2026 Carol and Josh (jhdrummer3).
-# Tests the Linux download in a private container (rootless Podman): unpack RiseAndGrin-Linux.tar.gz as a
+# Fun Words. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Tests the Linux download in a private container (rootless Podman): unpack FunWords-Linux.tar.gz as a
 # normal user and start it. The starter installs what is missing with the system's package manager (sudo),
 # then the app runs its self-test on a hidden screen inside the container, without speech.
 #   nix-shell -p podman --run 'bash tests/distro-test.sh debian:stable'
@@ -19,10 +19,10 @@ set -e
 $PREP
 useradd -m t; echo 't ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/t
 su - t -c '
-  cd /tmp && tar xzf /dist/RiseAndGrin-Linux.tar.gz
+  cd /tmp && tar xzf /dist/FunWords-Linux.tar.gz
   Xvfb :5 -screen 0 1024x768x24 -nolisten tcp >/dev/null 2>&1 & sleep 2
   export DISPLAY=:5 NO_AT_BRIDGE=1 BP_SILENT=1 BP_SELFTEST=1
-  dbus-run-session -- ./RiseAndGrin/rise-and-grin 2>&1 | grep -E \"SELFTEST|Error|error:|Installing|Installed|missing\" | grep -v Gtk-WARNING | tee /tmp/said
+  dbus-run-session -- ./FunWords/fun-words 2>&1 | grep -E \"SELFTEST|Error|error:|Installing|Installed|missing\" | grep -v Gtk-WARNING | tee /tmp/said
   echo \"menu entry: \$(ls ~/.local/share/applications)\"
   grep -q \"SELFTEST OK\" /tmp/said || { echo \"NOT OK: the app did not pass its self-test\"; exit 1; }
 '

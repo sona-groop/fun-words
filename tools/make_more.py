@@ -110,7 +110,7 @@ def main(kjv, wisdom):
     quotes, jokes = fresh("QUOTES", "QUOTES"), fresh("JOKES", "JOKES")
     js = lambda name, rows: "const " + name + " = [\n" + ",\n".join("  " + json.dumps(r, ensure_ascii=False) for r in rows) + "\n];\n"
     with open("www/more.js", "w", encoding="utf-8") as f:
-        f.write("// SPDX-License-Identifier: AGPL-3.0-or-later\n// Rise and Grin. Copyright (C) 2026 Carol and Josh (jhdrummer3).\n"
+        f.write("// SPDX-License-Identifier: AGPL-3.0-or-later\n// Fun Words. Copyright (C) 2026 Carol and Josh (jhdrummer3).\n"
                 "// Made by tools/make_more.py. The verses are from the King James Version, word for word. The MORE lists come\n"
                 "// from Sona Daily Wisdom, by Carol and Josh too, and are used when the newer ones have all been told.\n\"use strict\";\n")
         f.write(js("VERSES", out) + js("MORE_VERSES", more) + js("MORE_QUOTES", quotes) + js("MORE_JOKES", jokes))

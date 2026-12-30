@@ -1,9 +1,9 @@
 /*
- * Rise and Grin for Android. When the phone has been turned on, sends a notification that opens the app, if you
+ * Fun Words for Android. When the phone has been turned on, sends a notification that opens the app, if you
  * switched that on in the settings. (Android does not let an app open itself.)
  * Copyright (C) 2026 Carol and Josh (jhdrummer3). GNU AGPL v3 or later.
  */
-package com.carolweeks.riseandgrin;
+package com.carolweeks.funwords;
 
 import android.app.Notification;
 import android.app.NotificationChannel;

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: AGPL-3.0-or-later
-# Rise and Grin. Copyright (C) 2026 Carol and Josh (jhdrummer3).
+# Fun Words. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 # Runs the Linux app's self-test on a hidden screen (Xvfb), with its own home, config and runtime folders
 # and its own D-Bus session. It never touches the real desktop, clipboard, screen reader or accessibility
 # bus. Nothing is spoken.

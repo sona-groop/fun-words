@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
-// Rise and Grin: what the app does, the same on Linux, Windows, Android and the web. It deals out a greeting, a
+// Fun Words: what the app does, the same on Linux, Windows, Android and the web. It deals out a greeting, a
 // funny saying, a quote, a Bible verse and a joke, and says what is on each page. The files main.js (Linux) and
 // app.js (the rest) show the pages and speak. Copyright (C) 2026 Carol and Josh (jhdrummer3).
 "use strict";
 const CG = (() => {
-  const NAME = "Rise and Grin", VERSION = "1.0.0";
+  const NAME = "Fun Words", VERSION = "1.2.0";
   const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const KINDS = [["greeting", "Greeting"], ["saying", "Funny saying"], ["quote", "Quote"], ["verse", "Bible verse of the day"], ["joke", "Joke"]];
@@ -16,11 +16,15 @@ const CG = (() => {
   const partOf = d => { const h = d.getHours(); return h >= 4 && h < 12 ? "morning" : h >= 12 && h < 17 ? "afternoon" : "evening"; };
   const dayOf = d => d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 
-  const SETTINGS = { name: "", login: "all", talk: "auto", rate: 1, large: false, contrast: false };
-  const OPTIONS = { login: ["all", "hello", "off"], talk: ["auto", "voice", "off"], rate: [0.7, 0.85, 1, 1.2, 1.5, 1.8, 2.2] };
+  // What you hear by itself when the app starts: one box for each.
+  const HEAR = [["hello", "Hear good morning, with the day and the date"], ["greeting", "Hear the greeting"], ["saying", "Hear the funny saying"], ["quote", "Hear the quote"], ["verse", "Hear the Bible verse of the day"], ["joke", "Hear the joke"]];
+  const SETTINGS = { name: "", talk: "auto", rate: 1, large: false, contrast: false }; for (const [k] of HEAR) SETTINGS["hear_" + k] = true;
+  const OPTIONS = { talk: ["auto", "voice", "off"], rate: [0.7, 0.85, 1, 1.2, 1.5, 1.8, 2.2] };
   function clean(s) {
     const o = s && typeof s === "object" ? s : {}, S = Object.assign({}, SETTINGS), r = o.S || {};
-    for (const k of ["large", "contrast"]) S[k] = r[k] === true;
+    for (const k in SETTINGS) if (typeof SETTINGS[k] === "boolean" && typeof r[k] === "boolean") S[k] = r[k];
+    // Before 1.2.0 there was one choice: everything, only the greeting, or nothing.
+    if (r.login === "off" || r.login === "hello") for (const [k] of HEAR) if (typeof r["hear_" + k] !== "boolean") S["hear_" + k] = r.login === "hello" && /^(hello|greeting)$/.test(k);
     for (const k in OPTIONS) if (OPTIONS[k].includes(r[k])) S[k] = r[k];
     if (typeof r.name === "string") S.name = r.name.slice(0, 40);
     const told = {}; for (const [k] of KINDS) told[k] = Array.isArray(o.told && o.told[k]) ? o.told[k].filter(x => typeof x === "string") : [];
@@ -69,27 +73,29 @@ const CG = (() => {
   const everything = G => [{ text: hello(G), gap: 200 }].concat(...KINDS.map(([k]) => lines(G, k)));
   // What the app says by itself when it opens.
   function opening(G, login) {
-    if (login && G.S.login === "off") return [];
-    return [{ read: login && G.S.login === "hello" ? [{ text: hello(G), gap: 200 }].concat(lines(G, "greeting")) : everything(G), login: !!login }];
+    const read = [].concat(...HEAR.filter(([k]) => G.S["hear_" + k]).map(([k]) => k === "hello" ? [{ text: hello(G), gap: 200 }] : lines(G, k)));
+    return read.length ? [{ read, login: !!login }] : [];
   }
 
   const HELP = [
-    "Rise and Grin says hello when you log in to your computer. Each time you get a greeting, a funny saying, a quote, a Bible verse of the day and a joke.",
+    "Fun Words says hello when you log in to your computer. Each time you get a greeting, a funny saying, a quote, a Bible verse of the day and a joke.",
     "They are different every time. Nothing comes twice until you have heard them all.",
     "Keys: R reads it all. N brings new ones. 1 to 5 read one of them: 1 greeting, 2 funny saying, 3 quote, 4 Bible verse, 5 joke. S is settings. F1 is this help.",
     "Escape stops the reading. Escape again goes back, or closes the app. If your screen reader is reading, Control stops it.",
-    "To stop it from starting when you log in, open Settings.",
+    "In Settings, check the boxes for what you want to hear when it starts. What you leave out is still on the page, and R still reads it all.",
+    "To stop it from starting when you log in, open Settings too.",
     "It works without the internet, and what you hear stays on your device."
   ];
-  const START_HELP = { android: "On a phone, Android does not let an app open itself. When the phone has been turned on, Rise and Grin sends a notification, and you touch it to open the app.", web: "In a web browser it cannot start by itself. The Windows and Linux versions can." };
+  const START_HELP = { android: "On a phone, Android does not let an app open itself. When the phone has been turned on, Fun Words sends a notification, and you touch it to open the app.", web: "In a web browser it cannot start by itself. The Windows and Linux versions can." };
   const ABOUT = NAME + ", version " + VERSION + ". Copyright (C) 2026 Carol and Josh (jhdrummer3). Free software: GNU AGPL, version 3 or later. The Bible verses are from the King James Version.";
   function view(G) {
     const s = G.store.set, P = G.plat, back = { t: "button", act: "page:home", label: "Back", key: "escape" };
     if (G.page === "settings") {
       const items = [];
       if (P.canStart) items.push({ t: "check", act: "start", label: P.startLabel || "Start when I log in", value: !!P.starts() });
+      items.push({ t: "text", text: "What do you want to hear when " + (P.canStart && P.name !== "android" ? "you start your computer" : "the app opens") + "? Check the boxes." });
+      for (const [k, label] of HEAR) items.push({ t: "check", act: "set:hear_" + k, label, value: G.S["hear_" + k] });
       items.push({ t: "entry", id: "name", act: "set:name", label: "Your name, for the hello (you can leave it empty)", value: G.S.name });
-      if (P.canLogin) items.push({ t: "choose", act: "set:login", label: "When I log in, read", value: G.S.login, options: [["all", "Everything"], ["hello", "Only the greeting"], ["off", "Nothing"]] });
       items.push({ t: "choose", act: "set:talk", label: "Who reads", value: G.S.talk, options: [["auto", "My screen reader if it is on, otherwise the app"], ["voice", "Always the app's voice"], ["off", "Nobody"]] },
         { t: "choose", act: "set:rate", label: "Speed of the app's voice", value: G.S.rate, options: [[0.7, "Very slow"], [0.85, "Slow"], [1, "Normal"], [1.2, "A little faster"], [1.5, "Fast"], [1.8, "Very fast"], [2.2, "Fastest"]] },
         { t: "check", act: "set:large", label: "Large text", value: G.S.large }, { t: "check", act: "set:contrast", label: "High contrast", value: G.S.contrast }, back);
@@ -103,9 +109,10 @@ const CG = (() => {
     return { id: "home", title: hello(G), items };
   }
   function set(G, k, v) {
-    if (k === "rate") v = Number(v); if (k === "name") v = String(v || "").slice(0, 40);
+    if (k === "rate") v = Number(v); if (k === "name") v = String(v || "").slice(0, 40); if (typeof SETTINGS[k] === "boolean") v = v === true;
     if (OPTIONS[k] ? !OPTIONS[k].includes(v) : !(k in SETTINGS)) return [];
-    if (G.S[k] === v) return []; G.S[k] = v; G.dirty = true; G.pv++; return k === "rate" ? [{ say: "This is how fast I read now." }] : [];
+    if (G.S[k] === v) return []; G.S[k] = v; G.dirty = true; G.pv++; 
+    return k === "rate" ? [{ say: "This is how fast I read now." }] : typeof v === "boolean" ? [{ checked: view(G).items.find(i => i.act === "set:" + k).label + (v ? ", on" : ", off") }] : [];
   }
   function act(G, a, value) {
     if (a === "read") return [{ read: everything(G) }];
