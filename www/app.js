@@ -80,7 +80,7 @@ function make(it, i) {
   else if (it.t === "text" || it.t === "card") n = el("p", { tabindex: "0", cls: it.t });
   else if (it.t === "check") { const c = el("input", { type: "checkbox", id }); c.addEventListener("change", () => act(it.act, c.checked)); n = el("div", { cls: "check" }, [c, label()]); }
   else if (it.t === "choose") { const s = el("select", { id }, it.options.map(o => el("option", { value: String(o[0]), text: o[1] }))); s.addEventListener("change", () => act(it.act, s.value)); n = el("div", { cls: "entry" }, [label(), s]); }
-  else { const e = el("input", { id, type: "text", autocomplete: "off", spellcheck: "false", maxlength: "40" }); e.value = it.value; e.addEventListener("input", () => act(it.act, e.value)); if (it.submit) e.addEventListener("keydown", ev => { if (ev.key === "Enter" && !ev.isComposing) { ev.preventDefault(); act(it.submit); } }); n = el("div", { cls: "entry" }, [label(), e]); }
+  else { const e = el("input", { id, type: "text", autocomplete: "off", spellcheck: "false", maxlength: "40", enterkeyhint: it.submit ? "go" : "next" }); e.value = it.value; e.addEventListener("input", () => act(it.act, e.value)); if (it.submit) e.addEventListener("keydown", ev => { if (ev.key === "Enter" && ev.keyCode !== 229) { ev.preventDefault(); act(it.submit); } }); n = el("div", { cls: "entry" }, [label(), e]); }
   fill(n, it); return n;
 }
 const inside = n => n.matches("button,p") ? n : n.querySelector("input,select");
